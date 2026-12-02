@@ -1,101 +1,173 @@
----
-title: Who is checking the receipts?
-date: 2026-12-02T13:59:00.000+00:00
-summary: What I learned training a small model to audit AI agents' spending.
-tags:
-  - agents finetuning
----
-Stripe's Black Friday numbers show agents shopping at scale. The next question is who checks that they spent what you allowed.
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Who is checking the receipts? — Lamide</title>
+  <meta name="description" content="What I learned training a small model to audit AI agents' spending. about AI, automation, and product management.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Who is checking the receipts?">
+  <meta property="og:description" content="What I learned training a small model to audit AI agents' spending. about AI, automation, and product management.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Who is checking the receipts?">
+  <meta name="twitter:description" content="What I learned training a small model to audit AI agents' spending. about AI, automation, and product management.">
+  <meta property="og:image" content="https://olamide.name.ng/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:image" content="https://olamide.name.ng/assets/img/og.png">
+  
+  <link rel="icon" type="image/jpeg" href="/assets/img/icon.jpg">
+  <link rel="apple-touch-icon" href="/assets/img/icon.jpg">
+  <meta name="theme-color" content="#EBE4D0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/base.css?v=43ac2375">
+  <link rel="stylesheet" href="/assets/css/fx.css?v=1">
+</head>
+<body data-pigment="azure">
+  <header class="top">
+    <div class="wrap">
+      <a class="wordmark" href="/"><span class="emblem rosette" data-rosette="emblem" aria-hidden="true"></span>LAMIDE</a>
+      <nav class="nav" id="siteNav" aria-label="Primary">
+        <a href="/">Home</a>
+        <a href="/about.html">About</a>
+        <a href="/projects.html">Projects</a>
+        <a href="/blog.html" class="active" aria-current="page">Blog</a>
+        <a href="/now.html">Now</a>
+        <a href="/contact.html">Contact</a>
+      </nav>
+      <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="planSheet"><span class="mb-icon" aria-hidden="true"></span><span class="l-d">Plan</span><span class="l-m">Menu</span></button>
+      <button class="snd-btn" id="sndBtn" type="button" aria-pressed="true" aria-label="Sound" title="Sound on or off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><g class="on-w"><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path d="M18 6.8a7.5 7.5 0 0 1 0 10.4"/></g><g class="off-x"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g></svg></button>
+    </div>
+    <div class="braid thin hdr-braid" aria-hidden="true"></div>
+  </header>
 
-Black Friday was the busiest day yet for agentic shopping, and Cyber Monday was second. Three months into personal agents, the volume is already large. Once people give agents a budget instead of approving each purchase, nobody reviews each payment. That is the problem I have been working on, and the data gives me a good reason to write about it now.
+  <main id="main-content" class="container">
+    <article style="max-width: 700px; margin: 2rem auto;">
+      <div class="post-header">
+        <h1 class="post-title">Who is checking the receipts?<span class="new-badge">NEW</span></h1>
+        <div class="post-meta">
+          <span>December 2, 2026</span>
+          <span>•</span>
+          <span id="reading-time">1 min read</span>
+        </div>
+        <div>
+          
+        </div>
+      </div>
 
-## What Stripe saw
+      <div class="post-content">
+        <p>Stripe's Black Friday numbers show agents shopping at scale. The next question is who checks that they spent what you allowed.</p>
+<p>Black Friday was the busiest day yet for agentic shopping, and Cyber Monday was second. Three months into personal agents, the volume is already large. Once people give agents a budget instead of approving each purchase, nobody reviews each payment. That is the problem I have been working on, and the data gives me a good reason to write about it now.</p>
+<h2>What Stripe saw</h2>
+<p>Stripe's agentic data update, from purchases people asked their agents to complete through Link's wallet for agents, reported the following:</p>
+<ul>
+<li>Agentic commerce is 115 times September 1 levels, at more than a billion-dollar annual run rate. Retail is the majority of volume.</li>
+<li>Black Friday hit 4.5 times the daily October average. Cyber Monday hit 3.8 times, with 65% more volume and 55% more transactions than the previous Monday.</li>
+<li>41% of BFCM agentic shoppers were new, and 31% of shoppers from Black Friday through Cyber Monday made at least two purchases.</li>
+<li>Retail made up 63% of spend on Black Friday, after travel led from October into early November at about a third.</li>
+</ul>
+<p>Stripe notes this counts only completed purchases, not the research and comparison that happen around them.</p>
+<h2>The gap: nobody checks after the fact</h2>
+<p>Policy tools decide what an agent may spend, and wallets like Link now log every purchase an agent makes. What is missing is the check that comes after: did each payment actually match what I authorized? Today the person has to read the log and work that out themselves. The tools that do check payments against a mandate, such as delta and Truvera, are built for platforms and banks, and most of them run before payment, not after.</p>
+<p>A frontier model can answer that, but a call costs more than many of the payments it would audit. A strong general model run on every micropayment does not make economic sense. The category needs a small, cheap model for the checks that simple rules can't make.</p>
+<p>To be clear about size, this is a small problem today. Agentic commerce is around a billion-dollar run rate, and most Link users still approve each purchase, so the person is the check. It grows as agents get more room. Link already lets people approve a budget instead of each purchase, and Stripe plans controls for when agents can buy without asking. Agents like Muse, Grok Bot and Instinct now pay through Link and are bringing in new shoppers. Muse also offers purchase protection, and protection only works if someone can tell whether a purchase matched what was asked.</p>
+<h2>What we built and tested</h2>
+<p>I worked on EleriBench, a benchmark for agent-spend verification, and Eleri-1.5B, a fine-tuned small model (Qwen 2.5, 1.5B parameters) that audits one payment record at a time.</p>
+<p>I took this on to learn how to fine-tune an existing pre-trained model, and I picked a narrow task on purpose. A small model only beats a large general one on a tight job with a fixed output, so a narrow problem was the right place to learn.</p>
+<p>Each record holds the mandate (what the user authorized), the agent's activity log, and the settlement receipt. The model returns a verdict (match, mismatch or unverifiable), a spend category out of 16, and flags for any of 15 anomalies, with a confidence score.</p>
+<p>One limit up front: the data is synthetic. I generated 1,500 locked test records from templates for x402, AP2, ACP and Stripe-style payments. This is a benchmark result, not a study of real transactions.</p>
+<h2>Results: the small model won on accuracy and calibration</h2>
+<p>Eleri-1.5B scored 97.2% verdict accuracy on the locked test set, against 80.8% for the best frontier baseline, Claude Haiku 4.5 with few-shot prompting.</p>
+<ul>
+<li><strong>Eleri-1.5B:</strong></li>
+</ul>
+<p>97.2% verdict accuracy, 0.989 anomaly macro-F1, 0.050 calibration error (ECE), $0.62 per 1,000 audits</p>
+<ul>
+<li><strong>Claude Haiku 4.5:</strong></li>
+</ul>
+<p>80.8% verdict accuracy, 0.684 anomaly macro-F1, 0.128 calibration error (ECE), $5.26 per 1,000 audits</p>
+<ul>
+<li><strong>GPT-4o-mini:</strong></li>
+</ul>
+<p>68.2% verdict accuracy, 0.392 anomaly macro-F1, 0.240 calibration error (ECE), $0.60 per 1,000 audits</p>
+<p>For calibration error, lower is better.</p>
+<p>Against Haiku, Eleri is about 8.5 times cheaper per audit. GPT-4o-mini costs about the same as Eleri, but it gets far fewer verdicts right. Eleri's cost is also measured before any serving optimization.</p>
+<p>Confidence was usable too. With a confidence threshold, Eleri resolved 97.2% of cases automatically at 100% accuracy and left the rest for human review.</p>
+<h2>Where frontier models struggle</h2>
+<p>The frontier baseline did well on anomalies visible in a single field and poorly on ones that depend on context. Haiku scored 0.935 on <code>vendor_not_allowed</code> and 1.000 on <code>settlement_not_found</code>, but it fell down on these (Haiku's F1 score for each):</p>
+<ul>
+<li><code>stale_settlement: 0.068</code></li>
+<li><code>mandate_expired: 0.372</code></li>
+<li><code>purpose_mismatch: 0.417</code></li>
+<li><code>duplicate_charge: 0.453</code></li>
+<li><code>wrong_network_or_token:</code></li>
+</ul>
+<p>0.507</p>
+<p>Eleri scored at least 0.96 on every one of the 15 anomalies. These are the failures that matter in a shopping context, where an agent can pay after a mandate lapsed or buy something that doesn't fit what you asked for.</p>
+<p>One honest caveat on those numbers. Most of these anomalies are field comparisons: an expired mandate, a merchant not on the list, an amount over the limit, the wrong network. Plain code catches those every time at no cost, and that is how I would run them in production. Haiku's low scores there show an LLM is the wrong tool for a date check, not that you need a fine-tuned one. A model earns its place on the judgment call, <code>purpose_mismatch</code>: did this purchase fit what the person asked for? Rules can't answer that, and it is the mistake shoppers worry about most.</p>
+<p>The biggest lesson was about data, not model size. Three anomalies started badly because my data generator leaked unlabeled examples and hid the signal from the model. Fixing the generator, not adding data or parameters, took <code>duplicate_charge</code> from an F1 of 0.09 to 0.99.</p>
+<h2>What Black Friday suggests for auditing</h2>
+<p>Stripe's data does not show any of the failures below. These are hypotheses about where audits would matter most, based on the shape of its numbers.</p>
+<ul>
+<li><strong>New shoppers.</strong></li>
+</ul>
+<p>With 41% of BFCM agentic shoppers new, many mandates were probably set up for the first time and loosely. That is where amount_exceeds_mandate,purpose_mismatch and budget_period_at_risk would show up.</p>
+<ul>
+<li><strong>Peak-day bursts.</strong></li>
+</ul>
+<p>Retail reached 63% of spend on Black Friday, at 4.5 times a normal day. Bursts and retries are the setting for duplicate_charge, velocity_anomaly and split_transaction_pattern.</p>
+<ul>
+<li><strong>Repeat buyers.</strong></li>
+</ul>
+<p>With 31% making two or more purchases, spend history starts to matter. A single record cannot catch an exact duplicate, so that check belongs in a history-based layer ahead of the model.</p>
+<h2>Limits and what comes next</h2>
+<p>Three limits apply. The data is synthetic, so results may not hold on real Black Friday traffic, where spikes and promotions could look different from my generated records. 2.8% of Eleri's outputs failed to parse as JSON, which constrained decoding in serving should remove. And I scored the test set once, as planned, so there is no second look to lean on.</p>
+<p>The gap itself is not luck. On 1,500 test records, each score has a margin of error of about one point, so 97.2% against 80.8% is a real difference on this benchmark. The open question is whether it holds outside my generator, not whether it is noise.</p>
+<p>The next test is real data: run Eleri on genuine agent transaction logs from a busy period and see whether the 97% holds. EleriBench and Eleri-1.5B are public, on <a href="https://github.com/Olamide1/eleribench">GitHub</a> and <a href="https://huggingface.co/theakomolafe/eleri-1.5b">Hugging Face</a>, so anyone can check the numbers or try to beat them. Sawa, the product built on Eleri, is live at sawa-witness.netlify.app.</p>
+<p>Agents are now spending real money at scale. The sensible next step is to make sure someone is checking the receipts.</p>
+      </div>
 
-Stripe's agentic data update, from purchases people asked their agents to complete through Link's wallet for agents, reported the following:
+      <div class="post-navigation">
+        <div></div>
+        <a href="/blog.html">← Back to Blog</a>
+      </div>
+      
+      <div style="margin-top: 2rem; padding-top: 1rem; border-top: 2px solid var(--border);">
+        <a href="view-source:https://olamide.name.ng/blog/posts/welcome-to-the-blog.html" class="view-source">View Source</a>
+      </div>
+    </article>
+  </main>
 
-* Agentic commerce is 115 times September 1 levels, at more than a billion-dollar annual run rate. Retail is the majority of volume.
-* Black Friday hit 4.5 times the daily October average. Cyber Monday hit 3.8 times, with 65% more volume and 55% more transactions than the previous Monday.
-* 41% of BFCM agentic shoppers were new, and 31% of shoppers from Black Friday through Cyber Monday made at least two purchases.
-* Retail made up 63% of spend on Black Friday, after travel led from October into early November at about a third.
+  <footer class="footer">
+    <div class="footer__links">
+      <a href="https://github.com/olamide1" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://twitter.com/theakomolafe" target="_blank" rel="noopener">Twitter</a>
+      <a href="https://linkedin.com/in/theakomolafe" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+    <div class="footer-stats">
+      <span id="guest-counter"></span>
+      <span id="load-time"></span>
+    </div>
+    <div>Made by Lamide 2025</div>
+  </footer>
+  
 
-Stripe notes this counts only completed purchases, not the research and comparison that happen around them.
-
-## The gap: nobody checks after the fact
-
-Policy tools decide what an agent may spend, and wallets like Link now log every purchase an agent makes. What is missing is the check that comes after: did each payment actually match what I authorized? Today the person has to read the log and work that out themselves. The tools that do check payments against a mandate, such as delta and Truvera, are built for platforms and banks, and most of them run before payment, not after.
-
-A frontier model can answer that, but a call costs more than many of the payments it would audit. A strong general model run on every micropayment does not make economic sense. The category needs a small, cheap model for the checks that simple rules can't make.
-
-To be clear about size, this is a small problem today. Agentic commerce is around a billion-dollar run rate, and most Link users still approve each purchase, so the person is the check. It grows as agents get more room. Link already lets people approve a budget instead of each purchase, and Stripe plans controls for when agents can buy without asking. Agents like Muse, Grok Bot and Instinct now pay through Link and are bringing in new shoppers. Muse also offers purchase protection, and protection only works if someone can tell whether a purchase matched what was asked.
-
-## What we built and tested
-
-I worked on EleriBench, a benchmark for agent-spend verification, and Eleri-1.5B, a fine-tuned small model (Qwen 2.5, 1.5B parameters) that audits one payment record at a time.
-
-I took this on to learn how to fine-tune an existing pre-trained model, and I picked a narrow task on purpose. A small model only beats a large general one on a tight job with a fixed output, so a narrow problem was the right place to learn.
-
-Each record holds the mandate (what the user authorized), the agent's activity log, and the settlement receipt. The model returns a verdict (match, mismatch or unverifiable), a spend category out of 16, and flags for any of 15 anomalies, with a confidence score.
-
-One limit up front: the data is synthetic. I generated 1,500 locked test records from templates for x402, AP2, ACP and Stripe-style payments. This is a benchmark result, not a study of real transactions.
-
-## Results: the small model won on accuracy and calibration
-
-Eleri-1.5B scored 97.2% verdict accuracy on the locked test set, against 80.8% for the best frontier baseline, Claude Haiku 4.5 with few-shot prompting.
-
-* **Eleri-1.5B:**
-
-   97.2% verdict accuracy, 0.989 anomaly macro-F1, 0.050 calibration error (ECE), $0.62 per 1,000 audits
-* **Claude Haiku 4.5:**
-
-   80.8% verdict accuracy, 0.684 anomaly macro-F1, 0.128 calibration error (ECE), $5.26 per 1,000 audits
-* **GPT-4o-mini:**
-
-   68.2% verdict accuracy, 0.392 anomaly macro-F1, 0.240 calibration error (ECE), $0.60 per 1,000 audits
-
-For calibration error, lower is better.
-
-Against Haiku, Eleri is about 8.5 times cheaper per audit. GPT-4o-mini costs about the same as Eleri, but it gets far fewer verdicts right. Eleri's cost is also measured before any serving optimization.
-
-Confidence was usable too. With a confidence threshold, Eleri resolved 97.2% of cases automatically at 100% accuracy and left the rest for human review.
-
-## Where frontier models struggle
-
-The frontier baseline did well on anomalies visible in a single field and poorly on ones that depend on context. Haiku scored 0.935 on `vendor_not_allowed` and 1.000 on `settlement_not_found`, but it fell down on these (Haiku's F1 score for each):
-
-* `stale_settlement: 0.068`
-* `mandate_expired: 0.372`
-* `purpose_mismatch: 0.417`
-* `duplicate_charge: 0.453`
-* `wrong_network_or_token:`
-
-   0.507
-
-Eleri scored at least 0.96 on every one of the 15 anomalies. These are the failures that matter in a shopping context, where an agent can pay after a mandate lapsed or buy something that doesn't fit what you asked for.
-
-One honest caveat on those numbers. Most of these anomalies are field comparisons: an expired mandate, a merchant not on the list, an amount over the limit, the wrong network. Plain code catches those every time at no cost, and that is how I would run them in production. Haiku's low scores there show an LLM is the wrong tool for a date check, not that you need a fine-tuned one. A model earns its place on the judgment call, `purpose_mismatch`: did this purchase fit what the person asked for? Rules can't answer that, and it is the mistake shoppers worry about most.
-
-The biggest lesson was about data, not model size. Three anomalies started badly because my data generator leaked unlabeled examples and hid the signal from the model. Fixing the generator, not adding data or parameters, took `duplicate_charge` from an F1 of 0.09 to 0.99.
-
-## What Black Friday suggests for auditing
-
-Stripe's data does not show any of the failures below. These are hypotheses about where audits would matter most, based on the shape of its numbers.
-
-* **New shoppers.**
-
-   With 41% of BFCM agentic shoppers new, many mandates were probably set up for the first time and loosely. That is where amount_exceeds_mandate,purpose_mismatch and budget_period_at_risk would show up.
-* **Peak-day bursts.**
-
-   Retail reached 63% of spend on Black Friday, at 4.5 times a normal day. Bursts and retries are the setting for duplicate_charge, velocity_anomaly and split_transaction_pattern.
-* **Repeat buyers.**
-
-   With 31% making two or more purchases, spend history starts to matter. A single record cannot catch an exact duplicate, so that check belongs in a history-based layer ahead of the model.
-
-## Limits and what comes next
-
-Three limits apply. The data is synthetic, so results may not hold on real Black Friday traffic, where spikes and promotions could look different from my generated records. 2.8% of Eleri's outputs failed to parse as JSON, which constrained decoding in serving should remove. And I scored the test set once, as planned, so there is no second look to lean on.
-
-The gap itself is not luck. On 1,500 test records, each score has a margin of error of about one point, so 97.2% against 80.8% is a real difference on this benchmark. The open question is whether it holds outside my generator, not whether it is noise.
-
-The next test is real data: run Eleri on genuine agent transaction logs from a busy period and see whether the 97% holds. EleriBench and Eleri-1.5B are public, on [GitHub](https://github.com/Olamide1/eleribench) and [Hugging Face](https://huggingface.co/theakomolafe/eleri-1.5b), so anyone can check the numbers or try to beat them. Sawa, the product built on Eleri, is live at sawa-witness.netlify.app.
-
-Agents are now spending real money at scale. The sensible next step is to make sure someone is checking the receipts.
+  <div id="starfield"></div>
+  <script src="/assets/js/main.js?v=43ac2375" defer></script>
+  <script src="/assets/js/scenes.js?v=43ac2375" defer></script>
+  <script src="/assets/js/chrome.js?v=43ac2375" defer></script>
+  <script src="/assets/js/fx.js?v=1" defer></script>
+  <script>
+    // Calculate reading time
+    const content = document.querySelector('.post-content');
+    if (content) {
+      const text = content.innerText;
+      const words = text.split(/\s+/).length;
+      const minutes = Math.ceil(words / 200);
+      document.getElementById('reading-time').textContent = `${minutes} min read`;
+    }
+  </script>
+</body>
+</html>
