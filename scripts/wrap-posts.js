@@ -135,6 +135,12 @@ function markdownToHtml(markdown) {
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     // Italic (only if not part of bold) - simplified regex
     .replace(/\*([^*\n]+?)\*/g, '<em>$1</em>')
+    // Images (must run before links, which share the [text](url) syntax)
+    .replace(/!\[([^\]]*)\]\(\s*([^)]+?)(?:\s+"([^"]*)")?\s*\)/g, (match, alt, src, title) => {
+      const attr = (v) => v.replace(/"/g, '&quot;');
+      const titleAttr = title ? ` title="${attr(title)}"` : '';
+      return `<img src="${src.replace(/ /g, '%20')}" alt="${attr(alt)}"${titleAttr} loading="lazy" />`;
+    })
     // Links - handle both markdown and plain URLs
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>')
     .replace(/<https?:\/\/[^\s>]+>/g, (match) => {
