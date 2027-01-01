@@ -1,6 +1,14 @@
 {
   "items": [
     {
+      "title": "Free Game: Risevest",
+      "slug": "free-game-risevest",
+      "date": "2027-01-01T00:00:00.000Z",
+      "summary": "",
+      "tags": [],
+      "path": "/blog/posts/free-game-risevest.html"
+    },
+    {
       "title": "Who is checking the receipts?",
       "slug": "who-is-checking-the-receipts",
       "date": "2026-12-02T00:00:00.000Z",
