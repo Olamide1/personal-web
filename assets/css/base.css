@@ -273,6 +273,12 @@ header.top .wrap { display: flex; align-items: center; justify-content: space-be
 .post-content pre { padding: .9rem 1rem; overflow-x: auto; margin: 1.2rem 0; position: relative; -webkit-overflow-scrolling: touch; }
 .post-content pre code { background: none; border: 0; padding: 0; }
 .post-content blockquote { margin: 1.4rem 0; padding: .2rem 1.2rem; border-left: 4px solid var(--accent); font-style: italic; }
+.post-content blockquote p:last-child { margin-bottom: 0; }
+.post-content img { height: auto; }
+.post-content li p { margin-bottom: .4em; }
+.post-content hr { border: 0; border-top: 1px solid var(--accent); margin: 2rem 0; }
+.post-content table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; margin: 1.4rem 0; font-size: .95em; }
+.post-content th, .post-content td { border: 1px solid var(--accent); padding: .4rem .8rem; text-align: left; }
 .post-navigation { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--ink-soft); }
 .post-navigation a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: none; }
 .post-navigation a:hover { text-decoration: underline; }
